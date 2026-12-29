@@ -1,0 +1,56 @@
+package layout
+
+templ head(title string) {
+	<head>
+		<meta charset="UTF-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+		<meta name="htmx-config" content={ `{"noSwap": [204, 304, "4xx", "5xx"], "preload": {"boostEvent": "mouseover"}}` }/>
+		<title>{ title }</title>
+		<link rel="icon" type="image/png" href="/favicon.png"/>
+		<link fetchpriority="high" href="/css/output.css" rel="stylesheet"/>
+		<script src="/js/htmx.min.js"></script>
+		<script src="/js/hx-head.min.js"></script>
+		<script src="/js/hx-preload.min.js"></script>
+		<script src="/js/preload-links.min.js"></script>
+		for _, h := range GetHeader(ctx) {
+			@templ.Raw(h)
+		}
+	</head>
+}
+
+templ Base(title string) {
+	<!DOCTYPE html>
+	<html lang="en">
+		@head(title)
+		<body class="bg-black dark" hx-boost:inherited="true" hx-target:inherited="body">
+			@body() {
+				{ children... }
+			}
+		</body>
+	</html>
+}
+
+templ Page(title string) {
+	@head(title)
+	@body() {
+		{ children... }
+	}
+}
+
+templ Component() {
+	for _, h := range GetHeader(ctx) {
+		@templ.Raw(h)
+	}
+	{ children... }
+}
+
+templ body() {
+	<header
+		class="fixed top-0 left-0 z-50 mix-blend-difference p-1 w-full flex justify-between items-start"
+	>
+		<a class="text-white text-2xl" href="/" hx-preload="mouseover" preload-images="true">RSC Fribourg</a>
+	</header>
+	<main class="text-white">
+		{ children... }
+	</main>
+}

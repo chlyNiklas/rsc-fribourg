@@ -1,0 +1,26 @@
+{
+  "name": "rsc-fribourg-homepage",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build:css": "tailwindcss -i ./internal/web/css/input.css -o ./internal/web/css/output.css --minify",
+    "watch:css": "tailwindcss -i ./internal/web/css/input.css -o ./internal/web/css/output.css --watch",
+    "build:js": "node scripts/build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.28.2",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.18",
+    "@tailwindcss/typography": "^0.5.19",
+    "autoprefixer": "^10.4.24",
+    "esbuild": "^0.27.4",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^4.1.18"
+  },
+  "dependencies": {
+    "htmx.org": "^4.0.0"
+  }
+}

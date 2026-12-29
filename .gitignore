@@ -1,0 +1,14 @@
+
+.DS_Store
+node_modules
+/tmp
+/tmp/*
+/build
+
+.env
+.env.*
+!.env.example
+
+/internal/web/**/*_templ.go
+/internal/web/css/output.css
+/internal/web/js/dist/
