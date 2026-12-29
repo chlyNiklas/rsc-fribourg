@@ -1,0 +1,9 @@
+.git
+.github
+node_modules
+tmp
+build
+internal/web/css/output.css
+internal/web/js/dist
+internal/web/**/*_templ.go
+.air.toml
