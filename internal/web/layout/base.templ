@@ -1,5 +1,21 @@
 package layout
 
+// Page is used to render a full page.
+templ Page(title string) {
+	@head(title)
+	@body() {
+		{ children... }
+	}
+}
+
+// Component is used to render component for htmx.
+templ Component() {
+	for _, h := range GetHeader(ctx) {
+		@templ.Raw(h)
+	}
+	{ children... }
+}
+
 templ head(title string) {
 	<head>
 		<meta charset="UTF-8"/>
@@ -7,6 +23,8 @@ templ head(title string) {
 		<meta name="htmx-config" content={ `{"noSwap": [204, 304, "4xx", "5xx"], "preload": {"boostEvent": "mouseover"}}` }/>
 		<title>{ title }</title>
 		<link rel="icon" type="image/png" href="/favicon.png"/>
+		<!-- we use fonts.bunny.net as we use bunny.net to deploy as well -->
+		<link href="https://fonts.bunny.net/css?family=source-sans-pro:400,600,700" rel="stylesheet"/>
 		<link fetchpriority="high" href="/css/output.css" rel="stylesheet"/>
 		<script src="/js/htmx.min.js"></script>
 		<script src="/js/hx-head.min.js"></script>
@@ -22,7 +40,7 @@ templ Base(title string) {
 	<!DOCTYPE html>
 	<html lang="en">
 		@head(title)
-		<body class="bg-black dark" hx-boost:inherited="true" hx-target:inherited="body">
+		<body class="bg-off-white" hx-boost:inherited="true" hx-target:inherited="body">
 			@body() {
 				{ children... }
 			}
@@ -30,27 +48,13 @@ templ Base(title string) {
 	</html>
 }
 
-templ Page(title string) {
-	@head(title)
-	@body() {
-		{ children... }
-	}
-}
-
-templ Component() {
-	for _, h := range GetHeader(ctx) {
-		@templ.Raw(h)
-	}
-	{ children... }
-}
-
 templ body() {
 	<header
-		class="fixed top-0 left-0 z-50 mix-blend-difference p-1 w-full flex justify-between items-start"
+		class="fixed top-0 left-0 z-50 p-1 w-full flex justify-between items-start"
 	>
-		<a class="text-white text-2xl" href="/" hx-preload="mouseover" preload-images="true">RSC Fribourg</a>
+		<a class="text-black font-semibold text-2xl" href="/" hx-preload="mouseover" preload-images="true">RSC Fribourg</a>
 	</header>
-	<main class="text-white">
+	<main class="text-black">
 		{ children... }
 	</main>
 }

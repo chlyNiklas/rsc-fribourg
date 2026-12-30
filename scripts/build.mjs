@@ -1,4 +1,4 @@
-// import * as esbuild from "esbuild";
+import * as esbuild from "esbuild";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -10,33 +10,32 @@ const filesToCopy = [
 
 const outputRoot = "internal/web/js/dist";
 
-// const filesToMinifyRoot = "web/src/js";
-//
-//
-// async function minifyFiles() {
-//   try {
-//     const files = (await fs.readdir(filesToMinifyRoot))
-//       .filter((p) => p.endsWith(".js"))
-//       .map((p) => {
-//         return {
-//           src: path.join(filesToMinifyRoot, p),
-//           dest: path.join(outputRoot, p.substring(0, p.length - 3) + ".min.js"),
-//         };
-//       });
-//
-//     for (const file of files) {
-//       await esbuild.build({
-//         entryPoints: [file.src],
-//         bundle: false,
-//         minify: true,
-//         outfile: file.dest,
-//       });
-//       console.log(`Minified ${file.src} to ${file.dest}`);
-//     }
-//   } catch (err) {
-//     console.error("could not minify files", err);
-//   }
-// }
+const filesToMinifyRoot = "internal/web/js";
+
+async function minifyFiles() {
+  try {
+    const files = (await fs.readdir(filesToMinifyRoot))
+      .filter((p) => p.endsWith(".js"))
+      .map((p) => {
+        return {
+          src: path.join(filesToMinifyRoot, p),
+          dest: path.join(outputRoot, p.substring(0, p.length - 3) + ".min.js"),
+        };
+      });
+
+    for (const file of files) {
+      await esbuild.build({
+        entryPoints: [file.src],
+        bundle: false,
+        minify: true,
+        outfile: file.dest,
+      });
+      console.log(`Minified ${file.src} to ${file.dest}`);
+    }
+  } catch (err) {
+    console.error("could not minify files", err);
+  }
+}
 
 async function coppyFromNodemodules() {
   try {
@@ -60,7 +59,7 @@ async function coppyFromNodemodules() {
 async function build() {
   console.log("Starting JS build...");
 
-  // await minifyFiles();
+  await minifyFiles();
   await coppyFromNodemodules();
 
   console.log("JS build complete!");

@@ -2,6 +2,19 @@
 @plugin "@tailwindcss/typography";
 @source "../../**/*.templ";
 
+@theme static {
+  --font-sans: "Source Sans Pro", ui-sans-serif, system-ui, sans-serif;
+  --color-blue: #3A42FF;
+  --color-cyan: #37CBFF;
+  --color-black: #000000;
+  --color-off-white: #F9F9F2;
+  --color-olive: #636B2F;
+  --color-green: #7FAB32;
+  --color-maroon: #541817;
+  --color-red: #CD5454;
+  --color-yellow: #FFDB58;
+}
+
 /* 
   Functional Utility for arbitrary values (e.g., text-shadow-[...])
   This replaces the 'matchUtilities' logic from your JS plugin.
@@ -20,7 +33,11 @@
   }
 }
 
-/*  inline for markdown*/
+/* 
+* inline for markdown 
+*
+* These classes get included into the build for rendered markdown to use.
+* */
 @source inline("{sm:,md:,lg:,}flex {sm:,md:,lg:,}inline-flex {sm:,md:,lg:,}grid {sm:,md:,lg:,}block {sm:,md:,lg:,}inline-block {sm:,md:,lg:,}hidden");
 @source inline("flex-wrap");
 @source inline("{sm:,md:,lg:,}flex-{row,row-reverse,col,col-reverse,wrap,nowrap,1,auto,initial,none}");

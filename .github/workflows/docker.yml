@@ -1,4 +1,4 @@
-name: Build Docker image
+name: Build and deploy Docker image
 
 on:
   push:
@@ -40,14 +40,25 @@ jobs:
             type=ref,event=branch
             type=ref,event=pr
             type=semver,pattern={{version}}
+            type=raw,value=${{ github.sha }}
             type=sha
 
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
           context: .
+          platforms: linux/amd64
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Update image on Bunny Magic Containers
+        if: github.event_name != 'pull_request'
+        uses: BunnyWay/actions/container-update-image@main
+        with:
+          app_id: ${{ vars.BUNNY_APP_ID }}
+          api_key: ${{ secrets.BUNNY_KEY }}
+          container: ${{ vars.BUNNY_CONTAINER || 'app' }}
+          image_tag: ${{ github.sha }}
