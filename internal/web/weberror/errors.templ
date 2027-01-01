@@ -1,0 +1,86 @@
+package weberror
+
+import (
+	"context"
+	"errors"
+	"github.com/chlyNiklas/rsc-fribourg/internal/web/layout"
+	"log/slog"
+	"net/http"
+	"uuid"
+)
+
+type Error struct {
+	message string
+	status  int
+	uuid    *uuid.UUID
+}
+
+func (e *Error) Error() string {
+	return e.message
+}
+
+// Is checks if the given error is the same weberr.
+// If no uuid is given only status code is checked.
+func (e *Error) Is(err error) bool {
+	weberr, ok := errors.AsType[*Error](err)
+	if !ok {
+		return false
+	}
+
+	if weberr.uuid != nil && e.uuid != nil {
+		return *e.uuid == *weberr.uuid
+	}
+
+	if weberr.uuid != nil || e.uuid != nil {
+		return false
+	}
+
+	return e.status == weberr.status
+}
+
+// Status creates a new weberror from a http status code. Two Web Errors with the same status code
+// will match with errors.Is.
+func Status(status int) *Error {
+	return &Error{
+		message: http.StatusText(status),
+		status:  status,
+	}
+}
+
+func New(id string, message string, status int) *Error {
+	return &Error{
+		message: message,
+		status:  status,
+	}
+}
+
+func WriteResponse(ctx context.Context, w http.ResponseWriter, r *http.Request, err error) {
+
+	var weberr *Error
+
+	if err, ok := errors.AsType[*Error](err); ok {
+		weberr = err
+	} else {
+		weberr = Status(500)
+		weberr.uuid = new(uuid.New())
+
+		slog.Error("unhandled error", "err", err, "reference", weberr.uuid)
+	}
+
+	w.Header().Add("Content-Type", "text/html")
+	w.WriteHeader(weberr.status)
+	layout.RenderPage(ctx, w, r, errorPage(weberr))
+}
+
+templ errorPage(err *Error) {
+	<div class="flex h-full w-full justify-center items-center">
+		<section class="prose m-5">
+			<h2 class="text-red">{ err.status }: { err.message }</h2>
+			if err.uuid != nil {
+				<p>
+					If you need help with the error plese report the following reference and the steps to reporoduce it: <b>{ err.uuid.String() }</b>
+				</p>
+			}
+		</section>
+	</div>
+}
